@@ -12,37 +12,48 @@ import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from bs4 import BeautifulSoup
 import urllib3
+from dotenv import load_dotenv
+
 urllib3.disable_warnings()
 
+# Load environment variables from .env file
+load_dotenv()
+
 # ============ CONFIG ============
-INPUT_FILE = "d:/RE/captures/emails.txt"  # Input: list of emails (one per line)
-SUCCESS_FILE = "d:/RE/captures/success.txt"  # Output: input_email,secondary_email
-FAILED_FILE = "d:/RE/captures/failed.txt"  # Output: input_email
-DEBUG_DIR = "d:/RE/captures/debug"
-MAX_THREADS = 30  # Number of concurrent threads
+# Get the directory where this script is located
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+# File paths (relative to project directory)
+INPUT_FILE = os.path.join(BASE_DIR, "emails.txt")
+SUCCESS_FILE = os.path.join(BASE_DIR, "success.txt")
+FAILED_FILE = os.path.join(BASE_DIR, "failed.txt")
+DEBUG_DIR = os.path.join(BASE_DIR, "debug")
+
+# Thread settings
+MAX_THREADS = int(os.getenv("MAX_THREADS", "30"))
 
 # Thread-safe file lock
 file_lock = threading.Lock()
 
 # Proxy for LinkedIn requests (format: http://user:pass@host:port)
-PROXY = "http://customer-jagf93091501:aoxiolchc_X8lh@residential.ipb.cloud:7777"
+PROXY = os.getenv("PROXY", "")
 
 # Captcha solver selection: "capsolver" or "omocaptcha"
-CAPTCHA_SOLVER = "capsolver"
+CAPTCHA_SOLVER = os.getenv("CAPTCHA_SOLVER", "capsolver")
 
 # CapSolver config (recommended - faster)
-CAPSOLVER_API_KEY = "CAP-3CF42D64BB98552FD6BF01A0247EFA7968CD3AD7650E46DA2D2004E18127EAF3"  # Get from https://dashboard.capsolver.com/
+CAPSOLVER_API_KEY = os.getenv("CAPSOLVER_API_KEY", "")
 CAPSOLVER_CREATE_URL = "https://api.capsolver.com/createTask"
 CAPSOLVER_RESULT_URL = "https://api.capsolver.com/getTaskResult"
 
 # Omocaptcha config (fallback)
-OMOCAPTCHA_API_KEY = "PKG_9MJTRXLAU17AIXYYPHDL8K2XU95PEM8EFTRBSPC8MA6ODS4OGVD8BRVSJPTY0I1775158561"
+OMOCAPTCHA_API_KEY = os.getenv("OMOCAPTCHA_API_KEY", "")
 OMOCAPTCHA_CREATE_URL = "https://api.omocaptcha.com/v2/createTask"
 OMOCAPTCHA_RESULT_URL = "https://api.omocaptcha.com/v2/getTaskResult"
 
 # Common captcha settings
-CAPTCHA_POLL_INTERVAL = 2  # seconds (capsolver is faster, can poll more frequently)
-CAPTCHA_MAX_WAIT = 120  # seconds
+CAPTCHA_POLL_INTERVAL = int(os.getenv("CAPTCHA_POLL_INTERVAL", "2"))
+CAPTCHA_MAX_WAIT = int(os.getenv("CAPTCHA_MAX_WAIT", "120"))
 
 # ============ LOGGING ============
 os.makedirs(DEBUG_DIR, exist_ok=True)

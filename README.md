@@ -9,6 +9,7 @@ A Python tool for researching LinkedIn's password reset API flow and reCAPTCHA c
 - Proxy support for requests
 - Detailed logging and debug output
 - Thread-safe file operations
+- Secure configuration via environment variables
 
 ## Requirements
 
@@ -23,39 +24,54 @@ pip install -r requirements.txt
 
 ## Configuration
 
-Edit the following variables in `main.py`:
+1. Copy the example environment file:
+```bash
+cp .env.example .env
+```
 
-| Variable | Description |
-|----------|-------------|
-| `INPUT_FILE` | Path to input file containing emails (one per line) |
-| `SUCCESS_FILE` | Path to output file for successful results |
-| `FAILED_FILE` | Path to output file for failed attempts |
-| `DEBUG_DIR` | Directory for debug logs and HTML dumps |
-| `MAX_THREADS` | Number of concurrent threads (default: 30) |
-| `PROXY` | HTTP proxy URL (format: `http://user:pass@host:port`) |
-| `CAPTCHA_SOLVER` | Captcha solver to use: `capsolver` or `omocaptcha` |
+2. Edit `.env` with your configuration:
 
-### Captcha Solver API Keys
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `PROXY` | HTTP proxy URL (format: `http://user:pass@host:port`) | - |
+| `CAPTCHA_SOLVER` | Captcha solver to use: `capsolver` or `omocaptcha` | `capsolver` |
+| `CAPSOLVER_API_KEY` | CapSolver API key (get from https://dashboard.capsolver.com/) | - |
+| `OMOCAPTCHA_API_KEY` | Omocaptcha API key (fallback solver) | - |
+| `MAX_THREADS` | Number of concurrent threads | `30` |
+| `CAPTCHA_POLL_INTERVAL` | Polling interval in seconds | `2` |
+| `CAPTCHA_MAX_WAIT` | Maximum wait time for captcha in seconds | `120` |
 
-You need to configure at least one captcha solver:
+### File Locations
 
-- **CapSolver** (recommended): Set `CAPSOLVER_API_KEY`
-- **Omocaptcha** (fallback): Set `OMOCAPTCHA_API_KEY`
+All input/output files are stored in the project directory:
+
+| File | Description |
+|------|-------------|
+| `emails.txt` | Input file containing emails (one per line) |
+| `success.txt` | Output file for successful results |
+| `failed.txt` | Output file for failed attempts |
+| `debug/` | Directory for debug logs and HTML dumps |
 
 ## Usage
 
+1. Create your input file:
+```bash
+echo "test@example.com" > emails.txt
+```
+
+2. Run the script:
 ```bash
 python main.py
 ```
 
 ## Output Format
 
-### Success File
+### Success File (`success.txt`)
 ```
 input_email,masked_option1,masked_option2,...
 ```
 
-### Failed File
+### Failed File (`failed.txt`)
 ```
 input_email
 ```
@@ -66,9 +82,21 @@ input_email
 linkedin_second_mail/
 ├── main.py              # Main script
 ├── requirements.txt     # Python dependencies
-├── README.md           # This file
-└── .gitignore          # Git ignore rules
+├── .env.example         # Example environment configuration
+├── .env                 # Your local configuration (git-ignored)
+├── emails.txt           # Input emails (git-ignored)
+├── success.txt          # Success output (git-ignored)
+├── failed.txt           # Failed output (git-ignored)
+├── debug/               # Debug logs (git-ignored)
+├── README.md            # This file
+└── .gitignore           # Git ignore rules
 ```
+
+## Security
+
+- All sensitive credentials (API keys, proxy) are stored in `.env` file
+- `.env` file is git-ignored and never committed
+- Use `.env.example` as a template for configuration
 
 ## Disclaimer
 
